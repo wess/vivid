@@ -1,0 +1,18 @@
+project:
+  name: KitchenSink
+  version: "0.1.0"
+  description: Interactive Vivid controls and rendering gallery
+
+build:
+  cc: "${VIVID_CC:-cc}"
+  cflags: "-std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L ${VIVID_CFLAGS:-} $(sh ../../tools/platform cflags)"
+  ldflags: "$(sh ../../tools/platform libs) ${VIVID_LDFLAGS:-}"
+  includes:
+    - src
+
+dependencies:
+  vivid:
+    path: ../..
+
+tasks:
+  preview: "./build/release/KitchenSink --png build/kitchensink.png --tree build/kitchensink.json"

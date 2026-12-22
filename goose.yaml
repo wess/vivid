@@ -1,0 +1,15 @@
+project:
+  name: vivid
+  version: "0.1.0"
+  type: lib
+  description: Native desktop UI in C
+
+build:
+  cc: "${VIVID_CC:-cc}"
+  cflags: "-std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L ${VIVID_CFLAGS:-} $(sh tools/platform cflags)"
+  includes:
+    - include
+
+tasks:
+  kitchen: "cd examples/kitchensink && goose build --release"
+  check: "sh tools/check"

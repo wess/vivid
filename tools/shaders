@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT HUP INT TERM
+${CC:-cc} -std=c11 -o "$temp/shaders" tools/shaders.c
+for stage in vert frag; do
+    "$temp/shaders" "$stage" > "$temp/source.$stage"
+    glslangValidator -V --target-env vulkan1.0 -Os -o "$temp/$stage.spv" "$temp/source.$stage" >&2
+done
+"$temp/shaders" "$temp/vert.spv" "$temp/frag.spv" > "$temp/spirv.h"
+cp "$temp/spirv.h" src/gpu/spirv.h

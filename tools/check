@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+"${GOOSE:-goose}" build --release
+mkdir -p build/test
+${VIVID_CC:-cc} -std=c11 -Wall -Wextra -Wpedantic ${VIVID_CFLAGS:-} -Iinclude \
+    tests/core.c build/release/libvivid.a $(sh tools/platform libs) ${VIVID_LDFLAGS:-} \
+    -o build/test/core
+./build/test/core

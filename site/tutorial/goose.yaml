@@ -1,0 +1,12 @@
+project:
+  name: counter
+  version: "0.1.0"
+
+build:
+  cc: "${VIVID_CC:-cc}"
+  cflags: "-std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L $(sh libs/vivid/tools/platform cflags)"
+  ldflags: "$(sh libs/vivid/tools/platform libs)"
+
+dependencies:
+  vivid:
+    path: libs/vivid

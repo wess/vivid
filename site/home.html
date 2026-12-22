@@ -1,0 +1,53 @@
+<main id="main">
+  <section class="hero">
+    <div class="wrap herogrid">
+      <div class="intro">
+        <p class="version"><span aria-hidden="true"></span> Vivid {{version}}</p>
+        <h1>Native UI<br>in C.</h1>
+        <p>Write your desktop interface as a function of state. Render with Metal, Direct3D 12, or Vulkan. Build it with Goose.</p>
+        <div class="actions">
+          <a class="button primary" href="docs/tutorial.html">Build your first app <span aria-hidden="true">↗</span></a>
+          <a class="button" href="docs/index.html">Read the manual</a>
+        </div>
+      </div>
+      <figure class="monitor">
+        <div class="monitorbar"><span>KitchenSink</span><span>Metal</span></div>
+        <img src="assets/kitchensink.png" width="1060" height="762" alt="KitchenSink on macOS showing its gradient scene card, slider, toggle, text field, and bar chart">
+        <figcaption><a href="docs/kitchen.html">Explore the example <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="platformband" aria-label="Native graphics backends">
+    <div class="wrap platformgrid">
+      <a href="docs/platforms.html#macos"><span class="port" aria-hidden="true"></span><span><small>macOS</small><strong>Metal</strong></span><span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="docs/platforms.html#windows"><span class="port" aria-hidden="true"></span><span><small>Windows</small><strong>Direct3D 12</strong></span><span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="docs/platforms.html#linux"><span class="port" aria-hidden="true"></span><span><small>Linux</small><strong>Vulkan</strong></span><span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section class="wrap starter">
+    <div>
+      <h2>Start with Goose</h2>
+      <p>Add Vivid as a C library. Goose makes <code>&lt;vivid.h&gt;</code> available to your app and builds the library alongside it.</p>
+      <a class="inline" href="docs/install.html">Install Vivid in your project</a>
+    </div>
+    <div class="terminal">
+      <div class="terminaltitle">Run KitchenSink from the Vivid source</div>
+      <pre><code>goose kitchen
+./examples/kitchensink/build/release/KitchenSink</code></pre>
+    </div>
+  </section>
+
+  <section class="wrap manuals" aria-labelledby="manuals">
+    <h2 id="manuals">The Vivid manual</h2>
+    <div class="chapters">
+      <a href="docs/views.html"><strong>Compose an interface</strong><span>Nodes, flex sizing, grids, overlays, and clipping</span></a>
+      <a href="docs/input.html"><strong>Handle input and state</strong><span>Keys, reducers, controls, and focus</span></a>
+      <a href="docs/rendering.html"><strong>Paint and animate</strong><span>Colors, images, frame budgets, and springs</span></a>
+      <a href="docs/headless.html"><strong>Inspect a view</strong><span>Script input and capture a PNG or JSON tree</span></a>
+      <a href="docs/api.html"><strong>Look up the C API</strong><span>Types, arguments, and return values</span></a>
+      <a href="docs/troubleshooting.html"><strong>Fix a build or launch</strong><span>Compiler flags, system libraries, and display setup</span></a>
+    </div>
+  </section>
+</main>
