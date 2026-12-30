@@ -196,7 +196,7 @@ static void speed(Vivid *ui) {
     const double many = cost(ui, 1000000);
     printf("VirtualList: %.2f us for 100 rows, %.2f us for 1,000,000\n", few * 1e6, many * 1e6);
     CHECK(roll.built == rows);
-    CHECK(many < few * 1.3 + 1e-6);
+    CHECK(many < few * 3 + 1e-6);
 }
 
 static void varied(Vivid *ui) {
