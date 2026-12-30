@@ -13,6 +13,7 @@ if [ "$kind" = sanitize ]; then
     export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=1:detect_stack_use_after_return=1}"
     export LSAN_OPTIONS="${LSAN_OPTIONS:-suppressions=tools/leaks.txt:print_suppressions=0}"
 fi
+if [ "$kind" = threads ]; then export TSAN_OPTIONS="${TSAN_OPTIONS:-suppressions=tools/races.txt}"; fi
 if command -v bun >/dev/null; then bun tools/units.ts --check; fi
 if command -v "${GOOSE:-goose}" >/dev/null; then "${GOOSE:-goose}" build --release; else sh tools/build; fi
 out=build/test/$kind

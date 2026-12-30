@@ -1,0 +1,6 @@
+# System libraries that decode pictures. The checker can't see their locks, and Vivid's own code stays checked.
+called_from_lib:libglycin-2.so
+called_from_lib:libgio-2.0.so
+called_from_lib:libglib-2.0.so
+called_from_lib:libgobject-2.0.so
+called_from_lib:libgdk_pixbuf-2.0.so

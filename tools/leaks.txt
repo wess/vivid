@@ -17,5 +17,7 @@ leak:BMPReadPlugin
 leak:IIO_Reader_BMP
 leak:IIO_Reader::initImageAtOffset
 leak:IIOImageRead::CreateWithData
+# The name of the app, which ImageIO reads once.
+leak:IIOGetCodesigningIdentifier
 # Fontconfig, while it reads its own settings.
 leak:libexpat
