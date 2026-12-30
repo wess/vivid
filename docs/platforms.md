@@ -29,7 +29,11 @@ To cross-compile with Goose from another system, set `VIVID_SYSTEM=Windows`, poi
 
 Vivid uses Win32 for windows, Direct3D 12 for drawing, and DirectWrite for text. Without a suitable GPU it uses the software renderer of Windows.
 
-So far the Windows host has only run under Wine. Test your app on Windows itself before you release it.
+The tests pass on Windows 11 as Arm64 and x64 programs, and the example apps run there in a virtual machine without a graphics card. Test your app on a computer with one before you release it.
+
+The title bar of the system follows the light or dark mode of Windows, not the theme of your app. For an app that is always dark, [draw your own title bar](window.md#draw-your-own-title-bar).
+
+Windows takes a program with `update` in its file name for an installer and asks for administrator rights. Pick another name, or add a manifest with the execution level `asInvoker`.
 
 ## Linux
 

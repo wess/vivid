@@ -49,7 +49,7 @@ These parts are missing or incomplete:
 - No screen reader works with it yet. Components have roles and labels, but only the headless tree shows them.
 - Linux has no web view, no tray and no global menu bar. Screen recording there needs X11.
 - Windows can't install an update in place. It opens the page of the release.
-- The Windows host has only run under Wine so far.
+- The Windows host has run on Windows 11 in a virtual machine, but not with a graphics card yet.
 - There are no hosts for phones or for the browser.
 
 [Platform setup](platforms.md#know-what-each-system-has) compares the systems in detail.

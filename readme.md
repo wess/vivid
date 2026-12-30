@@ -73,7 +73,7 @@ static void view(Vivid *ui, const void *data) {
 
 - No screen reader works with Vivid yet. Roles and labels are only in the headless tree.
 - Linux has no web view, and no screen recording on Wayland.
-- Windows can't install an update in place, and its host has only run under Wine so far.
+- Windows can't install an update in place. Its host has run in a virtual machine, but not with a graphics card yet.
 
 [The overview](docs/index.md#know-what-vivid-covers) and [the platform table](docs/platforms.md#know-what-each-system-has) have the details.
 

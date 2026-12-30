@@ -47,5 +47,5 @@ This file lists what changes for people who use Vivid. The format follows [Keep 
 
 - Screen readers can't read a window yet.
 - Linux has no web view, and no screen recording on Wayland.
-- Windows has no update in place, and its host has only run under Wine.
+- Windows has no update in place, and its host has not run with a graphics card yet.
 - Vivid has no license file yet.
