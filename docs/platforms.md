@@ -1,10 +1,10 @@
 # Platform setup
 
-Use a C11 compiler and the development libraries for your target. Vivid's platform script emits native SDK and linker flags for each application build.
+Vivid needs a C11 compiler and the development files of your system. `tools/platform` prints the flags for the compiler and the linker, and your app's manifest calls it. This page lists what to install and what differs between systems.
 
 ## macOS
 
-Use Xcode or the Command Line Tools. With Goose on your path, the root project builds the Vivid library and the KitchenSink example as follows.
+Install Xcode or the Command Line Tools. There is nothing else to add.
 
 ```sh
 goose build --release
@@ -12,50 +12,84 @@ goose kitchen
 ./examples/kitchensink/build/release/KitchenSink --frames 120
 ```
 
-Vivid opens the window with AppKit, renders with Metal, and uses Core Text and Core Graphics to rasterize glyphs. The compiler needs the macOS SDK. The example can also run headlessly from a noninteractive shell.
+Vivid opens windows with AppKit, draws with Metal, and shapes text with Core Text.
 
 ## Windows
 
-Use Windows 10 or 11 with Direct3D 12. Use a POSIX shell for Goose and a target toolchain that exposes Win32 and the Direct3D 12 SDK imports. In an MSYS-style setup, use a Windows-targeting compiler rather than the compiler targeting the POSIX shell runtime. The archiver and indexer must support COFF.
+You need Windows 10 or 11 and a Clang or GCC that targets Windows, such as the CLANG64 environment of [MSYS2](https://www.msys2.org). Goose doesn't run on Windows. In the MSYS2 shell, build the library with a script instead, and compile your app against it:
 
-If you're cross-compiling, set `VIVID_SYSTEM=Windows` and point `VIVID_CC` at your Windows compiler wrapper. Put COFF-capable `ar` and `ranlib` on your path. Use separate checkouts or build directories for Arm64 and x64. See [Install with Goose](install.md) for the forwarded flags in the app manifest.
-
-Run the result on Windows. If your toolchain emits the executable without an extension, copy it as `KitchenSink.exe` before launching it there.
-
-```powershell
-.\KitchenSink.exe --frames 120
+```sh
+pacman -S mingw-w64-clang-x86_64-clang findutils
+VIVID_CC=clang sh tools/build
+clang -std=c11 -Iinclude $(sh tools/platform cflags) site/tutorial/main.c \
+  build/release/libvivid.a $(sh tools/platform libs) -o counter.exe
 ```
 
-Vivid uses Win32 for the window, Direct3D 12 and DXGI for drawing and presentation, and GDI for text. It can choose the Windows software adapter when the default device is unavailable.
+To cross-compile with Goose from another system, set `VIVID_SYSTEM=Windows`, point `VIVID_CC` at a compiler for Windows, and put its `ar` and `ranlib` on your path. The `.vv` translator runs on your own system, so it uses `cc` or `VIVID_HOSTCC`. Keep the builds for x64 and Arm64 apart.
+
+Vivid uses Win32 for windows, Direct3D 12 for drawing, and DirectWrite for text. Without a suitable GPU it uses the software renderer of Windows.
+
+So far the Windows host has only run under Wine. Test your app on Windows itself before you release it.
 
 ## Linux
 
-Install the Vulkan loader and driver for your GPU, a C compiler, Fontconfig, FreeType, X11 development headers, and at least one installed font. For Debian or Ubuntu:
+Install a C compiler, a Vulkan driver, a font, and the development files of Fontconfig, FreeType, HarfBuzz, FriBidi, Vulkan and X11. On Debian or Ubuntu:
 
 ```sh
-sudo apt install build-essential pkg-config libvulkan-dev libx11-dev libfontconfig1-dev libfreetype-dev fonts-dejavu-core
+sudo apt install build-essential pkg-config libfontconfig-dev libfreetype-dev \
+  libharfbuzz-dev libfribidi-dev libvulkan-dev libx11-dev mesa-vulkan-drivers fonts-dejavu
 ```
 
-Add these packages to build the optional native Wayland host:
+For Wayland, add these. `wayland-protocols` must be 1.21 or later:
 
 ```sh
 sudo apt install libwayland-dev wayland-protocols libxkbcommon-dev
 ```
 
-When the Wayland tooling and libraries are available, Vivid generates the shell protocol bindings at build time. It prefers Wayland in a Wayland session and can open an X11 window otherwise. Set `VIVID_WAYLAND=0` while building to compile the X11 host alone.
+If they are there, the build includes both. The app then prefers Wayland and falls back to X11 when `DISPLAY` is set. Set `VIVID_WAYLAND=0` during the build to leave Wayland out.
 
-```sh
-goose kitchen
-./examples/kitchensink/build/release/KitchenSink --frames 120
-```
+Vivid loads these at run time, and works without them:
 
-A software Vulkan driver such as Mesa's Lavapipe can exercise presentation in a test environment. Driver timings in a software renderer or VM do not describe hardware throughput.
+| Package | Used for |
+| --- | --- |
+| `libgdk-pixbuf-2.0-0` | Pictures |
+| `libsecret-1-0` | Secrets |
+| `libdbus-1-3` and xdg-desktop-portal | File dialogs, dark mode and reduced motion |
+| `libxcursor1`, `libxrandr2` | Cursors and screens on X11 |
+
+Install fonts for the scripts and the emoji that your app shows, such as `fonts-noto-core`, `fonts-noto-cjk` and `fonts-noto-color-emoji`.
+
+## Know what each system has
+
+Where a system lacks something, the function returns false or `NULL`, and the rest of your app works on.
+
+| Feature | macOS | Windows | Linux |
+| --- | --- | --- | --- |
+| `vivid_menus` | Yes | No. Use `MenuBar`. | No. Use `MenuBar`. |
+| `vivid_dock`, `vivid_edited`, `vivid_window_tabs` | Yes | No | No |
+| `vivid_dock_menu` | Dock icon | Taskbar button, without submenus | No |
+| `vivid_menu_check` | Yes | In the tray menu | No |
+| `vivid_url_scheme` | macOS 12 and later | No | No |
+| `vivid_window_decorate`, `_inset`, `_menu`, `_app_id` | No | No | Yes |
+| `vivid_window_backdrop` | Yes | Only if it opened transparent or blurred | The same on X11. Blur needs KWin or a compositor like it. |
+| `vivid_windows` | Yes | Yes | On X11. Wayland doesn't tell the order. |
+| `vivid_tray`, `vivid_recent` | Yes | Yes | No |
+| `vivid_pick` | Yes | Yes | With a desktop portal |
+| `vivid_prompt` | Yes | Yes | Drawn by Vivid |
+| `vivid_secret` | Keychain | Credential Manager | With libsecret and a secret service |
+| `vivid_web` | WebKit | With the WebView2 runtime | No |
+| `vivid_capture` | Yes | Yes | On X11, not on Wayland |
+| Updates in place | Installed `.app` | No. Opens the page. | AppImage |
+| Screen readers | No | No | No |
+
+The components have roles and labels, which you can see with `--tree`. No host passes them to the system's screen reader yet.
 
 ## Validate a build
 
 ```sh
 goose check
-./examples/kitchensink/build/release/KitchenSink --tree build/kitchensink.json
+goose kitchen
+./examples/kitchensink/build/release/KitchenSink --frames 30
 ```
 
-The first command exercises library behavior. The second builds an application tree without a window. Use a separate native `--frames` run to check window creation and presentation.
+The first command runs the tests without a window. The last one opens a window, shows 30 frames and quits, which tests the driver too. `.github/workflows/check.yml` does this on every push, with a virtual display and a software driver on Linux. It is a working example of a setup for all three systems. See [Work on Vivid](develop.md#run-the-checks) for the other checks.

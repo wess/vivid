@@ -48,8 +48,29 @@ Click **Increment**. Press **Tab** to focus the button, then press **Enter** or 
 
 The JSON includes a label named `Count: 2`. The PNG shows the same counter state. For a smaller render, insert `--size 500x360 --scale 2` before the input commands. Read [Headless tools](headless.md) for pointer scripts, keyboard events, and benchmark flags.
 
+## Write the view in a .vv file
+
+This step is optional. A `.vv` file is C with a shorter form for elements, so you can rename `src/main.c` and rewrite its view. Use Goose 0.3.0 or later, and add the plugin to the end of `goose.yaml`.
+
+```yaml
+plugins:
+  views:
+    ext: ".vv"
+    command: "sh libs/vivid/tools/view"
+```
+
+```sh
+mv src/main.c src/main.vv
+```
+
+Replace the contents with this program, or download [the complete .vv file](../site/tutorial/main.vv). Its include and `view` function are different. The rest is the same C.
+
+<!-- include:view -->
+
+Build it and repeat the headless test. The JSON and PNG match the C version. [Views and layout](views.md#write-a-view-in-a-vv-file) lists the syntax.
+
 ## Add another action
 
 Add a `RESET` value to the enum and emit a second button with its own `key`, `action`, and label. When a `VV_PRESS` arrives with that action, assign `(State){0}` and return `true`. Test the result with `--press increment --press reset --tree -`.
 
-Wrap the two buttons in a node with `.flow = VV_ROW` and `.gap = 8` to place them beside one another. See [Views and layout](views.md) for sizing and alignment.
+Wrap the two buttons in a node with `.flow = VV_ROW` and `.gap = 8` to place them beside one another. In a `.vv` file, use `row(gap: 8) { ... }`. See [Views and layout](views.md) for sizing and alignment, and [Components](components.md) for buttons and inputs that follow a theme.

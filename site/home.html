@@ -29,7 +29,7 @@
   <section class="wrap starter">
     <div>
       <h2>Start with Goose</h2>
-      <p>Add Vivid as a C library. Goose makes <code>&lt;vivid.h&gt;</code> available to your app and builds the library alongside it.</p>
+      <p>Add Vivid as a C library. Goose makes <code>&lt;vivid.h&gt;</code> available to your app and builds the library alongside it. KitchenSink needs Goose 0.3.0 or later.</p>
       <a class="inline" href="docs/install.html">Install Vivid in your project</a>
     </div>
     <div class="terminal">
@@ -39,12 +39,57 @@
     </div>
   </section>
 
+  <section class="wrap forms" aria-labelledby="kit">
+    <h2 id="kit">Use the component kit</h2>
+    <p>The kit has about 150 components: inputs, tables, charts, dialogs, panes, and editors for text, code, and Markdown. All of them follow one theme in light and dark. Include <code>&lt;vivid/kit.h&gt;</code>, or only the area you need.</p>
+    <div class="formgrid">
+      <figure class="monitor">
+        <div class="monitorbar"><span>Inputs</span><span>Light</span></div>
+        <img src="assets/inputs.png" width="1100" height="760" loading="lazy" alt="Gallery page with text, search, password, number, and PIN inputs in the light theme">
+      </figure>
+      <figure class="monitor">
+        <div class="monitorbar"><span>Charts</span><span>Dark</span></div>
+        <img src="assets/charts.png" width="1100" height="760" loading="lazy" alt="Gallery page with bar, stacked, and line charts in the dark theme">
+      </figure>
+    </div>
+    <a class="inline" href="docs/components.html">See every component</a>
+  </section>
+
+  <section class="wrap forms" aria-labelledby="forms">
+    <h2 id="forms">Write views as blocks</h2>
+    <p>Nest elements in plain C and use ordinary conditions and loops. If you want less punctuation, Goose 0.3.0 or later can lower an optional <code>.vv</code> file to the same nodes.</p>
+    <div class="formgrid">
+      <div class="terminal">
+        <div class="terminaltitle">C blocks</div>
+        <pre><code>Column(.width = VV_FILL, .gap = 12) {
+    Text("Tracks", .font_size = 23, .bold = true);
+    for (int i = 0; i &lt; count; ++i)
+        Text(names[i], .font_size = 14);
+    if (dirty) Text("Unsaved");
+}</code></pre>
+      </div>
+      <div class="terminal">
+        <div class="terminaltitle">The same view in a .vv file</div>
+        <pre><code>column(width: fill, gap: 12) {
+    text("Tracks", size: 23, bold);
+    for (int i = 0; i &lt; count; ++i)
+        text(names[i], size: 14);
+    if (dirty) text("Unsaved");
+}</code></pre>
+      </div>
+    </div>
+    <a class="inline" href="docs/views.html">Compare the ways to write a view</a>
+  </section>
+
   <section class="wrap manuals" aria-labelledby="manuals">
     <h2 id="manuals">The Vivid manual</h2>
     <div class="chapters">
-      <a href="docs/views.html"><strong>Compose an interface</strong><span>Nodes, flex sizing, grids, overlays, and clipping</span></a>
-      <a href="docs/input.html"><strong>Handle input and state</strong><span>Keys, reducers, controls, and focus</span></a>
-      <a href="docs/rendering.html"><strong>Paint and animate</strong><span>Colors, images, frame budgets, and springs</span></a>
+      <a href="docs/views.html"><strong>Compose an interface</strong><span>C blocks, .vv files, flex sizing, grids, and clipping</span></a>
+      <a href="docs/components.html"><strong>Use components</strong><span>Buttons, inputs, dialogs, tables, charts, and editors</span></a>
+      <a href="docs/input.html"><strong>Handle input and state</strong><span>Events, focus, shortcuts, and files</span></a>
+      <a href="docs/rendering.html"><strong>Paint a view</strong><span>Gradients, borders, images, and your own shapes</span></a>
+      <a href="docs/themes.html"><strong>Choose a theme</strong><span>Dark mode, presets, and theme files of your own</span></a>
+      <a href="docs/update.html"><strong>Ship new versions</strong><span>Releases, signatures, and installs in place</span></a>
       <a href="docs/headless.html"><strong>Inspect a view</strong><span>Script input and capture a PNG or JSON tree</span></a>
       <a href="docs/api.html"><strong>Look up the C API</strong><span>Types, arguments, and return values</span></a>
       <a href="docs/troubleshooting.html"><strong>Fix a build or launch</strong><span>Compiler flags, system libraries, and display setup</span></a>

@@ -7,14 +7,28 @@ export const manual = [
   ] },
   { title: "User guide", pages: [
     ["views", "Views and layout"],
+    ["components", "Components"],
+    ["themes", "Themes"],
     ["input", "Input and state"],
-    ["rendering", "Painting and motion"],
+    ["window", "Windows and menus"],
+    ["forms", "Forms"],
+    ["rendering", "Painting"],
+    ["motion", "Motion"],
+    ["media", "Pictures, video and web"],
+    ["background", "Background work"],
+    ["porting", "Come from GPUI or Guise"],
+  ] },
+  { title: "Ship an app", pages: [
+    ["update", "Updates"],
+    ["security", "Security"],
+    ["performance", "Performance"],
     ["headless", "Headless tools"],
   ] },
   { title: "Reference", pages: [
     ["api", "C API"],
     ["platforms", "Platform setup"],
     ["troubleshooting", "Troubleshooting"],
+    ["develop", "Work on Vivid"],
   ] },
 ] as const;
 

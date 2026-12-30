@@ -1,6 +1,6 @@
 # Tour KitchenSink
 
-KitchenSink exercises the desktop backend, controls, layout, and headless tools in one C application. Build it from the Vivid source checkout with Goose.
+KitchenSink exercises the desktop backend, controls, layout, and headless tools in one C application. Build it from the Vivid source checkout with Goose 0.3.0 or later.
 
 ## Run the example
 
@@ -30,10 +30,12 @@ You can unpack the [Vivid source archive](../downloads/vivid.tar.gz) and read th
 | --- | --- |
 | `main.c` | App configuration and fixed frame capacities |
 | `model.c` | State transitions for input and editing |
-| `view.c` | Header, layout, navigation, and scrolling |
-| `hero.c` | Gradient panel, image generation, and scene controls |
-| `controls.c` | Toggle, slider, text field, and palette |
+| `view.vv` | Header, layout, navigation, and scrolling in a `.vv` view |
+| `hero.c` | Gradient panel, image generation, and scene controls with C blocks |
+| `controls.c` | Toggle, slider, text field, and palette with direct node calls |
 | `details.c` | Waveform, particle overlay, and status |
+
+The three view files use the three ways to [write a view](views.md). `goose.yaml` declares the plugin that `view.vv` needs.
 
 ## Capture the example
 

@@ -9,15 +9,28 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'tools/**'
+      - 'units/**'
+      - 'assets/**'
       - 'examples/kitchensink/**'
+      - 'examples/gallery/**'
       - 'goose.yaml'
       - 'readme.md'
+      - 'changelog.md'
+      - 'notices.md'
+      - '.github/workflows/check.yml'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
       - 'site/**'
       - 'docs/**'
+      - 'include/**'
+      - 'units/**'
+      - 'assets/**'
+      - 'examples/gallery/**'
       - 'goose.yaml'
+      - 'readme.md'
+      - 'changelog.md'
+      - 'notices.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
