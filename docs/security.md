@@ -71,4 +71,4 @@ Don't report secrets to the [developer tools](performance.md#measure-a-view). Th
 
 ## Pass on the notices
 
-Vivid contains the Lucide icons and the Open Color palette. Their licenses ask you to pass their notices on with your app. Both are in `notices.md` in the Vivid source. Copy them into the place where your app lists such notices, such as its about window or a file next to it.
+Vivid has the MIT license, and contains the Lucide icons and the Open Color palette. All three licenses ask you to pass their notices on with your app. They are in `LICENSE` and `notices.md` in the Vivid source. Copy them into the place where your app lists such notices, such as its about window or a file next to it.

@@ -108,6 +108,6 @@ The checkout includes Vulkan shader bytecode. After changing the shared shading 
 
 `goose check` runs the tests. [Work on Vivid](docs/develop.md) explains the source tree, the other checks and how to add a component. [The changelog](changelog.md) lists what is new.
 
-## Pass on the notices
+## License
 
-Vivid contains icons from Lucide and colors from Open Color. Their licenses ask you to include the text of [notices.md](notices.md) with your application. Vivid itself has no license file yet.
+Vivid has the [MIT license](LICENSE). It also contains icons from Lucide and colors from Open Color. Include the text of the license and of [notices.md](notices.md) with your application.

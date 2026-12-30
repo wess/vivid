@@ -49,7 +49,7 @@ const entries = new Set(archive.stdout.toString().trim().split("\n"));
 if (archive.exitCode !== 0 || !["goose.yaml", "include/vivid.h", "include/vivid/layout.h", "tools/platform",
                               "tools/view", "tools/vv/main.c", "site/tutorial/main.vv",
                               "examples/kitchensink/src/main.c", "examples/gallery/src/main.c", "assets/lucide/lucide.ttf",
-                              "units/kit/text1.c", "notices.md", "changelog.md"].every((path) => entries.has(path))) {
+                              "units/kit/text1.c", "LICENSE", "notices.md", "changelog.md"].every((path) => entries.has(path))) {
   missing.push("Source archive is missing build inputs.");
 }
 if (missing.length) throw new Error(missing.join("\n"));

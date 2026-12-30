@@ -4,7 +4,7 @@ import { documentation, escapeHtml, manual, shell } from "./layout";
 
 const root = resolve(import.meta.dir, "..");
 const output = join(root, "build/site");
-const files = ["goose.yaml", "readme.md", "changelog.md", "notices.md", "include", "src", "units", "assets", "tools", "tests",
+const files = ["goose.yaml", "readme.md", "changelog.md", "LICENSE", "notices.md", "include", "src", "units", "assets", "tools", "tests",
   "examples/kitchensink/goose.yaml", "examples/kitchensink/src", "examples/gallery/goose.yaml", "examples/gallery/src",
   "docs", "site", ".github/workflows/pages.yml", ".github/workflows/check.yml"];
 const github = Bun.env.GITHUB_SERVER_URL || "https://github.com";

@@ -149,7 +149,7 @@ Keep these in optional headers above the core, like `vivid/layout.h`, and suppor
 - [x] **[blocker]** Headless flags for drags, selection, modifiers, clipboard contents, and light or dark mode.
 - [x] **[parity]** PNG comparison tests for each component in light and dark, at 1x and 2x.
 - [x] **[blocker]** A clear rule for what happens when a limit is reached. Dropping nodes silently isn't acceptable in an app.
-- [ ] **[blocker]** Tagged releases, a changelog, and a license file. The checkout has no license.
+- [x] **[blocker]** Tagged releases, a changelog, and a license file.
 - [x] **[parity]** Launch time, memory, and binary size compared with the current app. It takes about 200 ms to show its first frame, and its binary is 22.7 MB. The gallery binary is 3.1 MB, and a small Vivid app shows its first frame after about 135 ms.
 
 ## Order of work

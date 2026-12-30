@@ -16,6 +16,7 @@ on:
       - 'goose.yaml'
       - 'readme.md'
       - 'changelog.md'
+      - 'LICENSE'
       - 'notices.md'
       - '.github/workflows/check.yml'
       - '.github/workflows/pages.yml'
@@ -30,6 +31,7 @@ on:
       - 'goose.yaml'
       - 'readme.md'
       - 'changelog.md'
+      - 'LICENSE'
       - 'notices.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
