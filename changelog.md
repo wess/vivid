@@ -4,6 +4,10 @@ This file lists what changes for people who use Vivid. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
+The first release.
+
 ### Added
 
 - A kit of about 150 components in `<vivid/kit.h>`, with themes in light and dark. See [Components](docs/components.md).
@@ -31,6 +35,7 @@ This file lists what changes for people who use Vivid. The format follows [Keep 
 - Pane layouts that join, and the place of every pane in one.
 - Developer tools for a running window, and a gallery of all components.
 - Headless options for drags, menus, hovering, the clipboard, the appearance and waiting.
+- The MIT license.
 - Checks with sanitizers, random input and damaged files, and a workflow that runs them on macOS, Linux and Windows.
 
 ### Changed
@@ -48,4 +53,6 @@ This file lists what changes for people who use Vivid. The format follows [Keep 
 - Screen readers can't read a window yet.
 - Linux has no web view, and no screen recording on Wayland.
 - Windows has no update in place, and its host has not run with a graphics card yet.
-- Vivid has no license file yet.
+
+[Unreleased]: https://github.com/wess/vivid/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/wess/vivid/releases/tag/v0.1.0
