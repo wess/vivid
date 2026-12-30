@@ -21,7 +21,7 @@ library=$out/libvivid.a
 cp build/release/libvivid.a "$library"
 compile() {
     ${VIVID_CC:-cc} -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Wno-missing-field-initializers $VIVID_CFLAGS -I. -Iinclude -Itests/view \
-        "$@" "$library" $(sh tools/platform libs) $VIVID_LDFLAGS
+        "$@" "$library" $(sh tools/platform libs) -pthread $VIVID_LDFLAGS
 }
 failed=''
 run() {
