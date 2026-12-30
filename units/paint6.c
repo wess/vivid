@@ -4,6 +4,6 @@
 #include "../src/paint/svg/parse.c"
 #include "../src/paint/svg/ramp.c"
 #include "../src/paint/svg/source.c"
+#include "../src/paint/svg/svg.c"
 #include "../src/paint/svg/value.c"
 #include "../src/paint/svg/view.c"
-#include "../src/paint/transform.c"

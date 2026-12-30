@@ -13,4 +13,4 @@
 #include "../src/paint/svg/sample.c"
 #include "../src/paint/svg/sheet.c"
 #include "../src/paint/svg/sniff.c"
-#include "../src/paint/svg/svg.c"
+#include "../src/paint/transform.c"

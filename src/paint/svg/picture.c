@@ -41,9 +41,9 @@ static bool decode(VvSvgDoc *doc, const uint8_t *data, size_t bytes, VvSvgPictur
     if (!vv_sniff(data, bytes, &w, &h) || !w || !h || w > VV_IMAGE_SIDE || h > VV_IMAGE_SIDE) return false;
     size_t size = (size_t)w * h * 4;
     VvDecoded d;
-    if (size > *doc->memory || !vv_spend(doc, 100000 + (int64_t)size * 3 + (int64_t)bytes * 6) ||
-        !vv_decode(data, bytes, 1, &d))
-        return false;
+    if (size > *doc->memory || !vv_spend(doc, 100000 + (int64_t)size * 3 + (int64_t)bytes * 6)) return false;
+    /* Windows takes milliseconds to give up on a damaged picture. */
+    if (!vv_decode(data, bytes, 1, &d)) { vv_spend(doc, 400000); return false; }
     free(d.delays);
     size = (size_t)d.width * d.height * 4;
     if (size > *doc->memory) { free(d.rgba); return false; }

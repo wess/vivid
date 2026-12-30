@@ -152,7 +152,7 @@ VvMarkLine vv_mark_line(const char *text, size_t bytes, VvMarkScan *state) {
     }
     state->before = 1;
     if (state->fence && code(text, bytes, &l, state)) return l;
-    quotes(text, bytes, &l, state->outer < VV_QUOTES ? VV_QUOTES - state->outer : 0u);
+    quotes(text, bytes, &l, state->outer < VV_QUOTES ? (unsigned)VV_QUOTES - state->outer : 0);
     l.start = l.inner;
     l.indent = vv_mark_blank(text, bytes, &l.start, 0, UINT32_MAX);
     l.content = l.start;

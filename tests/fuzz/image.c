@@ -1,3 +1,4 @@
+#include "../temp.h"
 #include "../../src/kit/surface/surface.h"
 
 static uint32_t seed;
@@ -38,14 +39,16 @@ int main(int count, char **arguments) {
     seed = count > 2 ? (uint32_t)strtoul(arguments[2], NULL, 10) | 1 : 0x1234567;
     Vivid *ui = vivid_create(&(VividApp){.view = view}, NULL);
     vivid_frame(ui, 64, 48, 1, 0);
-    char path[512];
-    snprintf(path, sizeof(path), "%s/vividfuzz.png", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
+    char folder[256], path[300];
+    if (!temp_folder(folder, sizeof(folder))) return 1;
+    snprintf(path, sizeof(path), "%s/picture.png", folder);
     static uint8_t png[65536];
     if (!vivid_png(ui, path)) return 1;
     FILE *file = fopen(path, "rb");
     const size_t size = file ? fread(png, 1, sizeof(png), file) : 0;
     if (file) fclose(file);
     remove(path);
+    rmdir(folder);
     const struct { const uint8_t *data; size_t bytes; } files[] = {{png, size}, {gif, sizeof(gif)},
         {webp, sizeof(webp)}, {bmp, sizeof(bmp)}};
     unsigned shown = 0, moving = 0;

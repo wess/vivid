@@ -29,6 +29,15 @@ run() {
     shift
     "./$out/$program" "$@" || failed="$failed $program"
 }
+# AppIntents leaks its connection where its service is missing, as on GitHub. Any other leak counts.
+known() {
+    awk '/^Process [0-9]+: [0-9]+ leaks? for/ { total = $3 }
+        /^STACK OF/ { apple = 0 }
+        /ln_applicationServiceWithError:/ { apple = 1 }
+        first && NF { if (apple) sum += $1; first = apple = 0 }
+        /^====/ { first = 1 }
+        END { exit !(total && sum == total) }' "$1"
+}
 # LeakSanitizer can't follow the pointers that AppKit packs, so macOS looks for leaks there.
 window() {
     case $(uname)$kind in
@@ -39,7 +48,7 @@ window() {
             ASAN_OPTIONS=$usual ;;
         Darwinrelease)
             run "$1" # The tool doesn't pass on its result.
-            leaks --quiet --atExit -- "./$out/$1" >"$out/leaks.log" 2>&1 ||
+            leaks --quiet --atExit -- "./$out/$1" >"$out/leaks.log" 2>&1 || known "$out/leaks.log" ||
                 { cat "$out/leaks.log"; failed="$failed $1 (leaks)"; } ;;
         *) run "$1" ;;
     esac

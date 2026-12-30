@@ -127,8 +127,8 @@ static void domains(void) {
     if (entries && text) {
         memset(text, 'v', SIZE);
         text[SIZE] = 0;
-        for (int i = 0; i < MANY; ++i)
-            entries[i] = (VividDevEntry){"key", text, i % 3 ? NULL : (const char *const[]){"extra"}};
+        const char *const extra[] = {"extra"};
+        for (int i = 0; i < MANY; ++i) entries[i] = (VividDevEntry){"key", text, i % 3 ? NULL : extra};
         const char *const columns[] = {"Column"};
         vivid_dev_storage(ui, (VividDevStorage){.id = "small", .entries = entries, .count = 9});
         const size_t before = dev->domain_bytes;

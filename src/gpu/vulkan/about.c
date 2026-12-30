@@ -19,7 +19,7 @@ bool vv_vk_about(const VvVk *v, VividGpu *out) {
     if (!v->device) return false;
     VkPhysicalDeviceProperties p;
     vkGetPhysicalDeviceProperties(v->physical, &p);
-    snprintf(out->name, sizeof(out->name), "%s", p.deviceName);
+    snprintf(out->name, sizeof(out->name), "%.127s", p.deviceName);
     snprintf(out->driver, sizeof(out->driver), "%s", maker(p.vendorID));
     snprintf(out->version, sizeof(out->version), "%u.%u.%u", VK_VERSION_MAJOR(p.driverVersion),
         VK_VERSION_MINOR(p.driverVersion), VK_VERSION_PATCH(p.driverVersion));
