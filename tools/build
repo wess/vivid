@@ -1,0 +1,16 @@
+#!/bin/sh
+# For systems without Goose. Takes VIVID_CC, VIVID_CFLAGS, VIVID_SYSTEM, VIVID_AR and VIVID_JOBS.
+set -eu
+cd "$(dirname "$0")/.."
+out=build/release
+objects=$out/objects
+rm -rf "$objects"
+mkdir -p "$objects"
+flags="-std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L ${VIVID_CFLAGS:-} $(sh tools/platform cflags) -O2 -Iinclude"
+export flags objects
+sed -n 's/^    - \(.*\.c\)$/\1/p' goose.yaml |
+    xargs -P "${VIVID_JOBS:-4}" -I '{}' sh -c '${VIVID_CC:-cc} $flags -c "$1" -o "$objects/$(echo "${1%.c}" | tr -d /).o"' build '{}'
+rm -f "$out/libvivid.a"
+${VIVID_AR:-ar} rcs "$out/libvivid.a" "$objects"/*.o
+rm -rf "$objects"
+echo "Built $out/libvivid.a"

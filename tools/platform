@@ -1,40 +1,65 @@
 #!/bin/sh
 set -eu
 system=${VIVID_SYSTEM:-$(uname -s)}
+native='fontconfig freetype2 harfbuzz fribidi vulkan x11'
 wayland() {
     test "${VIVID_WAYLAND:-1}" != 0 &&
         command -v wayland-scanner >/dev/null 2>&1 &&
-        pkg-config --exists wayland-client wayland-cursor wayland-protocols xkbcommon
+        pkg-config --exists wayland-client wayland-cursor 'wayland-protocols >= 1.21' xkbcommon
+}
+protocol() {
+    name=$1
+    shift
+    for file in "$@"; do
+        xml="$data/$file"
+        [ -f "$xml" ] || continue
+        for kind in client-header:h private-code:inc; do
+            out="$dir/$name.${kind#*:}"
+            if [ ! -s "$out" ] || [ "$xml" -nt "$out" ]; then
+                temp=$(mktemp "$dir/$name.XXXXXXXX")
+                wayland-scanner "${kind%:*}" "$xml" "$temp" || return 1
+                mv "$temp" "$out"
+            fi
+        done
+        return 0
+    done
+    return 1
 }
 case "$system:${1:-libs}" in
     Darwin:cflags) ;;
-    Darwin:libs) printf '%s\n' '-framework AppKit -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -lobjc' ;;
+    Darwin:libs) printf '%s\n' '-Wl,-dead_strip -framework AppKit -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework ImageIO -framework UniformTypeIdentifiers -framework Security -framework CoreFoundation -lobjc' ;;
     Linux:cflags)
-        pkg-config --cflags fontconfig freetype2 vulkan x11
+        printf '%s\n' '-ffunction-sections -fdata-sections' # So that an app leaves out what it doesn't use.
+        pkg-config --cflags $native
         if wayland; then
             base=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
             dir="$base/build/protocol"
-            xml="$(pkg-config --variable=pkgdatadir wayland-protocols)/stable/xdg-shell/xdg-shell.xml"
+            data=$(pkg-config --variable=pkgdatadir wayland-protocols)
             mkdir -p "$dir"
-            if [ ! -s "$dir/xdg.h" ] || [ "$xml" -nt "$dir/xdg.h" ]; then
-                temp=$(mktemp "$dir/header.XXXXXXXX")
-                wayland-scanner client-header "$xml" "$temp"
-                mv "$temp" "$dir/xdg.h"
-            fi
-            if [ ! -s "$dir/xdg.inc" ] || [ "$xml" -nt "$dir/xdg.inc" ]; then
-                temp=$(mktemp "$dir/source.XXXXXXXX")
-                wayland-scanner private-code "$xml" "$temp"
-                mv "$temp" "$dir/xdg.inc"
-            fi
+            protocol xdg stable/xdg-shell/xdg-shell.xml
+            protocol viewport stable/viewporter/viewporter.xml
+            protocol decoration unstable/xdg-decoration/xdg-decoration-unstable-v1.xml
+            protocol textinput unstable/text-input/text-input-unstable-v3.xml
+            protocol primary unstable/primary-selection/primary-selection-unstable-v1.xml
+            protocol foreign unstable/xdg-foreign/xdg-foreign-unstable-v2.xml
+            protocol output unstable/xdg-output/xdg-output-unstable-v1.xml
+            protocol activation staging/xdg-activation/xdg-activation-v1.xml
             printf '%s\n' "-DVV_WAYLAND -I$dir"
+            if protocol fraction staging/fractional-scale/fractional-scale-v1.xml; then
+                printf '%s\n' '-DVV_FRACTION'
+            fi
+            if protocol tablet stable/tablet/tablet-v2.xml unstable/tablet/tablet-unstable-v2.xml &&
+                protocol shape staging/cursor-shape/cursor-shape-v1.xml; then
+                printf '%s\n' '-DVV_SHAPE'
+            fi
             pkg-config --cflags wayland-client wayland-cursor xkbcommon
         fi ;;
     Linux:libs)
-        pkg-config --libs fontconfig freetype2 vulkan x11
-        printf '%s\n' '-lm'
+        pkg-config --libs $native
+        printf '%s\n' '-Wl,--gc-sections -lm -ldl -lpthread'
         if wayland; then pkg-config --libs wayland-client wayland-cursor xkbcommon; fi ;;
-    Windows:cflags|MSYS*:cflags|MINGW*:cflags|CYGWIN*:cflags) ;;
+    Windows:cflags|MSYS*:cflags|MINGW*:cflags|CYGWIN*:cflags) printf '%s\n' '-ffunction-sections -fdata-sections' ;;
     Windows:libs|MSYS*:libs|MINGW*:libs|CYGWIN*:libs)
-        printf '%s\n' '-ld3d12 -ldxgi -ldxguid -ld3dcompiler_47 -luuid -lgdi32 -luser32' ;;
+        printf '%s\n' '-Wl,--gc-sections -ldwrite -lwindowscodecs -lole32 -lshell32 -ladvapi32 -limm32 -ldwmapi -lshcore -luuid -lgdi32 -luser32' ;;
     *) printf 'Unsupported Vivid platform: %s\n' "$system" >&2; exit 1 ;;
 esac

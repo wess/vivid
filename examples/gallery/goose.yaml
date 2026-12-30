@@ -1,0 +1,23 @@
+project:
+  name: Gallery
+  version: "0.1.0"
+  description: Every component in the kit
+
+build:
+  cc: "${VIVID_CC:-cc}"
+  cflags: "-std=c11 -Wall -Wextra -Wno-missing-field-initializers -Wpedantic -D_POSIX_C_SOURCE=200809L ${VIVID_CFLAGS:-} $(sh ../../tools/platform cflags)"
+  ldflags: "$(sh ../../tools/platform libs) ${VIVID_LDFLAGS:-}"
+  includes:
+    - src
+
+dependencies:
+  vivid:
+    path: ../..
+
+plugins:
+  views:
+    ext: ".vv"
+    command: "sh ../../tools/view"
+
+tasks:
+  preview: "./build/release/Gallery --png build/gallery.png --tree build/gallery.json"

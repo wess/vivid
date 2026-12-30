@@ -32,8 +32,8 @@ static void slider(Vivid *ui, VividId parent, const Kitchen *m) {
 
 static void name_field(Vivid *ui, VividId parent, const Kitchen *m) {
     LABEL(ui, parent, "Scene name", 14, LIGHT, .width = VV_FILL, .bold = true);
-    VV_NODE(ui, parent, .text = m->name, .caret_bytes = m->cursor, .role = VV_TEXTBOX, .key = "name", .label = "Scene name",
-        .action = NAME, .width = VV_FILL, .height = 36, .padding = 9, .radius = 7,
+    VV_NODE(ui, parent, .text = m->name, .caret_bytes = m->cursor, .role = VV_TEXTBOX, .key = "name",
+        .label = "Scene name", .action = NAME, .width = VV_FILL, .height = 36, .padding = 9, .radius = 7,
         .border = 1, .outline = LINE, .fill = FIELD, .ink = LIGHT, .font_size = 14);
 }
 

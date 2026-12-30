@@ -1,0 +1,11 @@
+/* Made by tools/units.ts. */
+#include "../src/paint/svg/filter/convolve.c"
+#include "../src/paint/svg/filter/run.c"
+#include "../src/paint/svg/filter/stage.c"
+#include "../src/paint/svg/inflate.c"
+#include "../src/paint/svg/letter/gather.c"
+#include "../src/paint/svg/letter/look.c"
+#include "../src/paint/svg/letter/place.c"
+#include "../src/paint/svg/letter/strip.c"
+#include "../src/paint/svg/letter/write.c"
+#include "../src/paint/svg/marker.c"

@@ -1,0 +1,13 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/ai/chat/row.c"
+#include "../../src/kit/ai/chat/store.c"
+#include "../../src/kit/ai/citation.c"
+#include "../../src/kit/ai/composer.c"
+#include "../../src/kit/ai/cost.c"
+#include "../../src/kit/ai/message.c"
+#include "../../src/kit/ai/meter.c"
+#include "../../src/kit/ai/models.c"
+#include "../../src/kit/ai/reasoning.c"
+#include "../../src/kit/ai/streaming.c"
+#include "../../src/kit/ai/thinking.c"
+#include "../../src/kit/ai/usage.c"

@@ -1,0 +1,21 @@
+# Leaks inside the system's libraries. None of them grow with use.
+leak:colortransform_data_key_retain
+leak:colorsync_transform_data_key_retain
+leak:ripc_AcquireRIPImageData
+leak:CGColorTransformCacheGetRetained
+leak:CGColorSyncTransformCacheGetRetained
+leak:CGCMSConverterC
+leak:TGlobalFontRegistry
+leak:TRequestCache
+leak:TCGFontCache
+leak:_dispatch_continuation_alloc_from_heap
+leak:TDescriptorSource::
+# A thread that ends while the program does.
+leak:__CFTSDGetTable
+# The BMP reader of macOS, when a file is damaged. A program with only system calls leaks the same.
+leak:BMPReadPlugin
+leak:IIO_Reader_BMP
+leak:IIO_Reader::initImageAtOffset
+leak:IIOImageRead::CreateWithData
+# Fontconfig, while it reads its own settings.
+leak:libexpat

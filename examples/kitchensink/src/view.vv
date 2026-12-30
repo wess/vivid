@@ -1,0 +1,48 @@
+#include "palette.h"
+
+#include <vivid/layout.h>
+
+static void nav(Vivid *ui, VividId parent, const char *label, const char *key, unsigned action,
+                bool selected) {
+    button(label, key: key, action: action, width: fill, height: 35, padding: 10, radius: 7,
+        size: 13, bold: selected, ink: selected ? SAGE : MUTED,
+        fill: selected ? VV_COLOR(0x2b4140) : vivid_hovered(ui, key) ? PANEL : SURFACE);
+}
+
+static void brand(Vivid *ui, VividId parent) {
+    overlay(width: 30, height: 30, radius: 7, fill: SAGE, gradient: VV_COLOR(0x55a18d), use_gradient) {
+        column(absolute, x: 7, y: 9, width: 4, height: 13, radius: 2, fill: FIELD);
+        column(absolute, x: 13, y: 13, width: 4, height: 9, radius: 2, fill: FIELD);
+        column(absolute, x: 19, y: 7, width: 4, height: 15, radius: 2, fill: FIELD);
+    }
+    text("Vivid", size: 17, ink: LIGHT, bold, width: fill);
+}
+
+void kitchen_view(Vivid *ui, const void *state) {
+    const Kitchen *m = state;
+    const bool sidebar = vivid_width(ui) >= 900, wide = vivid_width(ui) >= 670;
+    column(width: fill, height: fill, fill: BG) {
+        row(width: fill, height: 57, align: center, padding: 16, gap: 10, fill: TOP_BG,
+            border: 1, outline: LINE) {
+            brand(ui, parent);
+            text(vivid_backend(), size: 12, ink: SAGE, bold);
+        }
+        row(width: fill, height: fill) {
+            if (sidebar) {
+                column(width: 172, height: fill, padding: 13, gap: 8, fill: SURFACE, border: 1,
+                    outline: LINE) {
+                    nav(ui, parent, "Overview", "overview", TOP, m->section == 0);
+                    nav(ui, parent, "Controls", "controls", CONTROLS, m->section == 1);
+                    nav(ui, parent, "Keyboard", "keyboard", DETAILS, m->section == 2);
+                }
+            }
+            scroll(key: "content", label: "KitchenSink gallery", scroll: m->scroll, action: SCROLL,
+                width: fill, height: fill, padding: 22, gap: 13, clip, align: stretch) {
+                kitchen_hero(ui, parent, m);
+                text("Controls", size: 21, ink: LIGHT, bold, width: fill);
+                kitchen_controls(ui, parent, m, wide);
+                kitchen_details(ui, parent, m);
+            }
+        }
+    }
+}

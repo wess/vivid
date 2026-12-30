@@ -35,6 +35,7 @@ void kitchen_details(Vivid *ui, VividId parent, const Kitchen *m) {
     LABEL(ui, card, status, 11, MUTED, .width = VV_FILL);
     VividId notes = CARD(ui, parent, .height = 104);
     LABEL(ui, notes, "Keyboard", 15, LIGHT, .bold = true, .width = VV_FILL);
-    LABEL(ui, notes, "Tab moves focus. Enter activates buttons.\nArrow keys adjust the slider or move the text cursor.",
-          13, MUTED, .width = VV_FILL);
+    LABEL(ui, notes,
+        "Tab moves focus. Enter activates buttons.\nArrow keys adjust the slider or move the text cursor.",
+        13, MUTED, .width = VV_FILL);
 }

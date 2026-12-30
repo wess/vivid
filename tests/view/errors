@@ -1,0 +1,66 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+dir=build/test/errors
+mkdir -p "$dir"
+file=$dir/bad.vv
+expect() {
+    { printf 'void f(void) {\n    '; cat; printf '}\n'; } > "$file"
+    if sh tools/view "$file" > "$dir/out.c" 2> "$dir/log"; then
+        printf 'accepted: %s\n' "$1" >&2; exit 1
+    fi
+    if [ "$(tr -d '\r' < "$dir/log")" != "$file:$1" ]; then
+        printf 'expected: %s\nreceived: %s\n' "$file:$1" "$(tr -d '\r' < "$dir/log")" >&2; exit 1
+    fi
+}
+expect "2:9: error: unknown property 'gpa', did you mean 'gap'?" <<'V'
+row(gpa: 8) {}
+V
+expect "2:9: error: unknown property 'zebra'" <<'V'
+row(zebra) {}
+V
+expect "3:9: error: 'gap' is set twice" <<'V'
+row(gap: 8,
+        gap: 9) {}
+V
+expect "2:9: error: row(...) already sets 'flow'" <<'V'
+row(flow: grid) {}
+V
+expect "2:9: error: 'gap' needs a value, as in gap: ..." <<'V'
+row(gap) {}
+V
+expect "2:9: error: 'gap' needs a value after the colon" <<'V'
+row(gap: ) {}
+V
+expect "2:9: error: row(...) takes properties such as gap: 8" <<'V'
+row(8) {}
+V
+expect "2:16: error: expected a property before ','" <<'V'
+row(gap: 8,, bold) {}
+V
+expect "2:19: error: 'action' needs a 'key' on the same element" <<'V'
+button("Run", action: RUN);
+V
+expect "2:15: error: expected ';' or '{' after text(...)" <<'V'
+text("Run")
+V
+expect "2:8: error: unclosed '(' after 'row'" <<'V'
+row(gap: 8;
+V
+expect "2:5: error: unknown element 'colum', did you mean 'column'?" <<'V'
+colum(gap: 8) {}
+V
+expect "3:1: error: move this directive outside row(...)" <<'V'
+row(
+#ifdef WIDE
+        gap: 8
+#endif
+    ) {}
+V
+expect "2:24: error: unknown property 'varient', did you mean 'variant'?" <<'V'
+pushbutton("Save", varient: light);
+V
+expect "2:5: error: unknown element 'pushbuton', did you mean 'pushbutton'?" <<'V'
+pushbuton(label: "Save");
+V
+echo "View error checks passed"

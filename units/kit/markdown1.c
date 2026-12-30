@@ -1,0 +1,12 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/markdown/block.c"
+#include "../../src/kit/markdown/box.c"
+#include "../../src/kit/markdown/command.c"
+#include "../../src/kit/markdown/doc.c"
+#include "../../src/kit/markdown/editor.c"
+#include "../../src/kit/markdown/emphasis.c"
+#include "../../src/kit/markdown/inline.c"
+#include "../../src/kit/markdown/key.c"
+#include "../../src/kit/markdown/look.c"
+#include "../../src/kit/markdown/prose.c"
+#include "../../src/kit/markdown/row.c"

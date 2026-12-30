@@ -1,0 +1,13 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/surface/about.c"
+#include "../../src/kit/surface/badge.c"
+#include "../../src/kit/surface/card.c"
+#include "../../src/kit/surface/carousel.c"
+#include "../../src/kit/surface/film.c"
+#include "../../src/kit/surface/fold.c"
+#include "../../src/kit/surface/load.c"
+#include "../../src/kit/surface/panel.c"
+#include "../../src/kit/surface/paper.c"
+#include "../../src/kit/surface/picture.c"
+#include "../../src/kit/surface/scrollarea.c"
+#include "../../src/kit/surface/scrollbar.c"

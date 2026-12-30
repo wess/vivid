@@ -1,4 +1,4 @@
-#include <vivid.h>
+#include <vivid/layout.h>
 
 #include <string.h>
 
@@ -45,6 +45,24 @@ static void whitespace(Vivid *ui, const void *state) {
     VV_TEXT(ui, VV_ROOT, "x x", .font_size = 16, .ink = VV_COLOR(0xffffff));
 }
 
+static void actions(Vivid *ui, VividId parent) {
+    Row(.gap = 5) {
+        Button("", .key = "first", .action = UNDER, .width = 40, .height = 20);
+        Button("", .key = "second", .action = ABOVE, .width = 40, .height = 20);
+    }
+}
+
+static void blocks(Vivid *ui, const void *state) {
+    const State *s = state;
+    Column(.padding = 6, .gap = 4) {
+        if (s->animate) Text("Hidden");
+        else Text("Blocks", .height = 20);
+        actions(ui, parent);
+        Row();
+        Column(.width = 10, .height = 10);
+    }
+}
+
 int main(void) {
     State s = {0};
     VividApp app = {.view = view, .update = update};
@@ -86,6 +104,21 @@ int main(void) {
     ui = vivid_create(&app, NULL);
     CHECK(ui && vivid_frame(ui, 320, 240, 1, 0));
     CHECK(vivid_stats(ui).instances == 2);
+    vivid_destroy(ui);
+    app = (VividApp){.view = blocks, .update = update};
+    ui = vivid_create(&app, &s);
+    CHECK(ui && vivid_frame(ui, 320, 240, 1, 0));
+    CHECK(vivid_stats(ui).nodes == 7 && !vivid_stats(ui).overflow);
+    CHECK(vivid_stats(ui).instances > 0);
+    CHECK(vivid_keyboard(ui, VV_TAB, 0) && vivid_focused(ui, "first"));
+    CHECK(vivid_pointer(ui, 60, 36, 1) && vivid_pointer(ui, 60, 36, 0));
+    CHECK(s.event.action == ABOVE && s.event.kind == VV_PRESS);
+    vivid_destroy(ui);
+    app.nodes = 4;
+    ui = vivid_create(&app, &s);
+    CHECK(ui && vivid_frame(ui, 320, 240, 1, 0));
+    CHECK(vivid_stats(ui).nodes == 4 && vivid_stats(ui).overflow);
+    CHECK(vivid_activate(ui, "first") && !vivid_activate(ui, "second"));
     vivid_destroy(ui);
     puts("Vivid core checks passed");
     return 0;

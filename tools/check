@@ -1,9 +1,86 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-"${GOOSE:-goose}" build --release
-mkdir -p build/test
-${VIVID_CC:-cc} -std=c11 -Wall -Wextra -Wpedantic ${VIVID_CFLAGS:-} -Iinclude \
-    tests/core.c build/release/libvivid.a $(sh tools/platform libs) ${VIVID_LDFLAGS:-} \
-    -o build/test/core
-./build/test/core
+kind=${1:-release}
+case $kind in
+    release) flags='' ;;
+    sanitize) flags='-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined' ;;
+    threads) flags='-g -O1 -fsanitize=thread' ;;
+    *) echo "usage: tools/check [release|sanitize|threads]" >&2; exit 2 ;;
+esac
+export VIVID_CFLAGS="${VIVID_CFLAGS:-} $flags" VIVID_LDFLAGS="${VIVID_LDFLAGS:-} $flags"
+if [ "$kind" = sanitize ]; then
+    export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=1:detect_stack_use_after_return=1}"
+    export LSAN_OPTIONS="${LSAN_OPTIONS:-suppressions=tools/leaks.txt:print_suppressions=0}"
+fi
+if command -v bun >/dev/null; then bun tools/units.ts --check; fi
+if command -v "${GOOSE:-goose}" >/dev/null; then "${GOOSE:-goose}" build --release; else sh tools/build; fi
+out=build/test/$kind
+mkdir -p "$out"
+library=$out/libvivid.a
+cp build/release/libvivid.a "$library"
+compile() {
+    ${VIVID_CC:-cc} -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Wno-missing-field-initializers $VIVID_CFLAGS -I. -Iinclude -Itests/view \
+        "$@" "$library" $(sh tools/platform libs) $VIVID_LDFLAGS
+}
+failed=''
+run() {
+    program=$1
+    shift
+    "./$out/$program" "$@" || failed="$failed $program"
+}
+# LeakSanitizer can't follow the pointers that AppKit packs, so macOS looks for leaks there.
+window() {
+    case $(uname)$kind in
+        Darwinsanitize)
+            usual=$ASAN_OPTIONS
+            ASAN_OPTIONS=$usual:detect_leaks=0
+            run "$1"
+            ASAN_OPTIONS=$usual ;;
+        Darwinrelease)
+            run "$1" # The tool doesn't pass on its result.
+            leaks --quiet --atExit -- "./$out/$1" >"$out/leaks.log" 2>&1 ||
+                { cat "$out/leaks.log"; failed="$failed $1 (leaks)"; } ;;
+        *) run "$1" ;;
+    esac
+}
+for file in tests/*.c tests/kit/*.c; do
+    name=$(echo "${file#tests/}" | tr -d / | sed 's/\.c$//')
+    if ! compile "$file" -o "$out/$name"; then failed="$failed $name"
+    elif [ "$name" = native ]; then window "$name"
+    else run "$name"; fi
+done
+compile -Iexamples/gallery/src tests/gallery/audit.c examples/gallery/src/pages/*.c -o "$out/gallery"
+run gallery "" "${VIVID_ROUNDS:-300}"
+compile tests/fuzz/image.c -o "$out/image"
+run image "${VIVID_ROUNDS:-300}"
+for file in $(grep -l LLVMFuzzerTestOneInput tests/fuzz/*.c); do
+    name=fuzz$(basename "$file" .c)
+    compile "$file" tests/fuzz/drive/main.c -o "$out/$name"
+    run "$name" "${VIVID_ROUNDS:-300}"
+done
+if [ -n "$failed" ]; then echo "Failed:$failed" >&2; exit 1; fi
+[ "$kind" = release ] || exit 0
+
+if command -v bun >/dev/null; then bun tools/schema.ts --check; fi
+sh tools/view tests/view/lowered.vv > "$out/lowered.c"
+sh tools/view tests/view/kit.vv > "$out/kit.c"
+compile tests/view/main.c tests/view/macros.c tests/view/kit.c "$out/lowered.c" "$out/kit.c" -o "$out/view"
+for view in macros lowered kitmacros kitlowered; do
+    "./$out/view" "$view" --tree "$out/$view.json" --png "$out/$view.png"
+done
+for kind in "" kit; do
+    cmp "$out/${kind}macros.json" "$out/${kind}lowered.json"
+    cmp "$out/${kind}macros.png" "$out/${kind}lowered.png"
+done
+echo "View parity checks passed"
+sh tools/view site/tutorial/main.vv > "$out/counter.c"
+compile site/tutorial/main.c -o "$out/counter"
+compile "$out/counter.c" -o "$out/counterview"
+for program in counter counterview; do
+    "./$out/$program" --press increment --tree "$out/$program.json" --png "$out/$program.png"
+done
+cmp "$out/counter.json" "$out/counterview.json"
+cmp "$out/counter.png" "$out/counterview.png"
+echo "Tutorial parity checks passed"
+sh tests/view/errors

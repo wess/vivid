@@ -1,0 +1,33 @@
+#include "views.h"
+
+#include <vivid/kit.h>
+
+/* A view's own function can share a name with a component. */
+static void label(Vivid *ui, VividId parent, int count) {
+    label(vivid_format(ui, "Row %d", count), size: xs, dimmed);
+}
+
+void kitlowered(Vivid *ui, const void *state) {
+    (void)state;
+    paper(border, gap: sm, shadow: md, width: 420, margin: (VividEdges){8, 8, 8, 8}) {
+        title("Settings", order: 3);
+        row(gap: 8, align: center) {
+            pushbutton("Save", variant: light, color: danger, size: xs, action: 1);
+            actionicon("trash-2", label: "Delete", action: 2, color: red);
+        }
+        for (int i = 0; i < 4; ++i) {
+            if (i == 1) continue;
+            modal("Closed", open: i > 9) { label("Never"); }
+            if (i == 3) break;
+            label(ui, parent, i);
+        }
+        toggleswitch("Wi-Fi", checked, action: 3);
+        modal("Sure?", open: true, action: 4, size: xs) { pushbutton("OK", action: 4, full); }
+        paper();
+        panel("Notes", tab_index: 2) {
+            panelicon() { icon("star"); }
+            code("int a;", block, language: VV_LANGUAGE_C);
+            pushbutton("Send", icon: "🚀") { label("now"); }
+        }
+    }
+}

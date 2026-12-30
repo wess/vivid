@@ -1,0 +1,12 @@
+/* Made by tools/units.ts. */
+#include "../src/paint/image.c"
+#include "../src/paint/path.c"
+#include "../src/paint/raster.c"
+#include "../src/paint/shape.c"
+#include "../src/paint/stroke.c"
+#include "../src/paint/svg/blend.c"
+#include "../src/paint/svg/cut.c"
+#include "../src/paint/svg/draw.c"
+#include "../src/paint/svg/filter/blur.c"
+#include "../src/paint/svg/filter/image.c"
+#include "../src/paint/svg/fits.c"

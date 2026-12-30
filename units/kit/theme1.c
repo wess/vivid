@@ -1,0 +1,10 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/theme/choose.c"
+#include "../../src/kit/theme/legible.c"
+#include "../../src/kit/theme/palette.c"
+#include "../../src/kit/theme/parse.c"
+#include "../../src/kit/theme/part.c"
+#include "../../src/kit/theme/preset.c"
+#include "../../src/kit/theme/slots.c"
+#include "../../src/kit/theme/theme.c"
+#include "../../src/kit/theme/themes.c"

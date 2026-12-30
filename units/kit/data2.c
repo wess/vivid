@@ -1,0 +1,10 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/data/table/select.c"
+#include "../../src/kit/data/table/view.c"
+#include "../../src/kit/data/tabs/strip.c"
+#include "../../src/kit/data/tabs/tab.c"
+#include "../../src/kit/data/tabs/tabs.c"
+#include "../../src/kit/data/virtual/bar.c"
+#include "../../src/kit/data/virtual/event.c"
+#include "../../src/kit/data/virtual/list.c"
+#include "../../src/kit/data/virtual/ruler.c"

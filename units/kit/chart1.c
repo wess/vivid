@@ -1,0 +1,11 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/chart/axis.c"
+#include "../../src/kit/chart/bar.c"
+#include "../../src/kit/chart/data.c"
+#include "../../src/kit/chart/line.c"
+#include "../../src/kit/chart/make.c"
+#include "../../src/kit/chart/marks.c"
+#include "../../src/kit/chart/parts.c"
+#include "../../src/kit/chart/plot.c"
+#include "../../src/kit/chart/scale.c"
+#include "../../src/kit/chart/thin.c"

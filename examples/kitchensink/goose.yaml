@@ -14,5 +14,10 @@ dependencies:
   vivid:
     path: ../..
 
+plugins:
+  views:
+    ext: ".vv"
+    command: "sh ../../tools/view"
+
 tasks:
   preview: "./build/release/KitchenSink --png build/kitchensink.png --tree build/kitchensink.json"

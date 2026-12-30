@@ -1,0 +1,11 @@
+/* Made by tools/units.ts. */
+#include "../../src/kit/code/gutter.c"
+#include "../../src/kit/code/highlight.c"
+#include "../../src/kit/code/look.c"
+#include "../../src/kit/code/problem.c"
+#include "../../src/kit/code/scan.c"
+#include "../../src/kit/code/states.c"
+#include "../../src/kit/code/store.c"
+#include "../../src/kit/code/toml.c"
+#include "../../src/kit/code/typing.c"
+#include "../../src/kit/code/words/go.c"

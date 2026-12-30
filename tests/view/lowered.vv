@@ -1,0 +1,59 @@
+#include "views.h"
+
+/* Text that looks like elements must survive: column(gap: 8) { text("no"); } */
+#define NOTE "text(\"no\");" /* A directive comment can
+   span lines: row(gap: 1); */
+#define TWICE(x) \
+    ((x) * 2)
+
+typedef struct { int row, column; } Cell;
+
+static int grid(int row) { return row + 1; }
+
+static Cell cell(int row, int column) {
+    const int text = row ? grid(row) : grid(column);
+    return (Cell){.row = text, .column = (int)grid(column)};
+}
+
+_Static_assert(__LINE__ == 18, "lines above an element keep their numbers");
+
+void lowered(Vivid *ui, const void *state) {
+    (void)state;
+    const char *names[] = {"0", "1", "2", "3"};
+    column(width: fill, height: fill, gap: 6, padding: TWICE(4), fill: VV_COLOR(0x203040))
+    {
+        text("Settings", size: 23, bold); // text("no");
+        text("a, b (c) \"d\" { ; }", size: 11, ink: VV_COLOR(0xffcc88));
+        row(width: fill, height: 20,
+            align: center, /* cross axis */
+            justify: end, // main axis
+            gap: 3,
+        ) {
+            column(width: flex(2), height: 9, fill: VV_COLOR(0xaa5533));
+            column(width: fill, height: auto, padding: 4, fill: (VividColor){0, 1, 0, 1});
+        }
+        for (int i = 0; i < 4; ++i) {
+            column() {
+                if (i == 1) continue;
+                if (i == 3) break;
+            }
+            text(i ? names[i] : names[0]);
+        }
+        if (cell(1, 2).row == 0) text("if"); else text("else");
+        switch (cell(1, 2).column) {
+            case 3: text("case"); break;
+            default: text("default");
+        }
+        grid(columns: 2, width: fill, gap: 2) {
+            button("Save", key: "save", action: 1);
+            button(key: "icon", action: 2) { image(width: 8, height: 8, label: "icon"); }
+            textbox("name", key: "name", action: 3);
+            toggle(key: "toggle", action: 4, checked, width: 20, height: 10);
+        }
+        _Static_assert(__LINE__ == 53, "lines below an element keep their numbers");
+        slider(key: "slider", action: 5, value: 0.5f, width: 60, height: 10);
+        scroll(key: "scroll", action: 6, flow: row, width: 50, height: 20) {
+            overlay(width: 90, height: 10, fill: VV_COLOR(0x55aa33));
+        }
+    }
+}

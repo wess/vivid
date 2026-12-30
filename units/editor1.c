@@ -1,0 +1,11 @@
+/* Made by tools/units.ts. */
+#include "../src/editor/buffer.c"
+#include "../src/editor/edit.c"
+#include "../src/editor/event.c"
+#include "../src/editor/key.c"
+#include "../src/editor/move.c"
+#include "../src/editor/paint.c"
+#include "../src/editor/place.c"
+#include "../src/editor/row.c"
+#include "../src/editor/under.c"
+#include "../src/editor/view.c"

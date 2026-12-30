@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
+build="$base/build/tools"
+key=$({ uname -sm; cat "$base"/tools/vv/*.[ch] "$base/include/vivid.h" "$base"/include/vivid/*.h "$base"/include/vivid/kit/*.h; } | cksum | cut -d' ' -f1)
+if [ ! -x "$build/view$key" ]; then
+    mkdir -p "$build"
+    temp=$(mktemp "$build/temp.XXXXXXXX")
+    trap 'rm -f "$temp"' EXIT HUP INT TERM
+    ${VIVID_HOSTCC:-cc} -std=c11 -Wall -Wextra -Wpedantic -I"$base/include" -o "$temp" "$base"/tools/vv/*.c >&2
+    mv "$temp" "$build/view$key"
+fi
+exec "$build/view$key" "$@"

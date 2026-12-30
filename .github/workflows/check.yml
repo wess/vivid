@@ -1,0 +1,120 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+      - run: curl -fsSL https://github.com/wess/goose/releases/latest/download/install.sh | sh
+      - run: sh tools/check
+      - run: goose kitchen && goose gallery
+      # The compiler that comes with macOS can't find leaks.
+      - run: brew install llvm
+      - run: sh tools/check sanitize
+        env:
+          VIVID_CC: /opt/homebrew/opt/llvm/bin/clang
+          VIVID_ROUNDS: 2000
+      - run: sh tools/check threads
+
+  # The label "looks" on a pull request accepts changed pictures.
+  pictures:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+      - run: curl -fsSL https://github.com/wess/goose/releases/latest/download/install.sh | sh
+      - name: Draw the base
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "$BASE"
+          cd "$RUNNER_TEMP/base"
+          [ -f tools/shots.ts ] || exit 0
+          goose gallery
+          bun tools/shots.ts "$RUNNER_TEMP/before"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+      - run: goose gallery
+      - name: Compare
+        run: bun tools/shots.ts "$RUNNER_TEMP/after" --against "$RUNNER_TEMP/before"
+        continue-on-error: ${{ contains(github.event.pull_request.labels.*.name, 'looks') }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: changes
+          path: ${{ runner.temp }}/after/changes
+          if-no-files-found: ignore
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+      - name: Install libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang llvm pkg-config libclang-rt-dev \
+            libfontconfig-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libvulkan-dev mesa-vulkan-drivers \
+            libx11-dev libxcursor1 libxi6 libxrandr2 libxkbcommon-dev libwayland-dev wayland-protocols \
+            libgdk-pixbuf-2.0-0 libsecret-1-0 \
+            xvfb weston dbus fonts-dejavu fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
+      - run: curl -fsSL https://github.com/wess/goose/releases/latest/download/install.sh | sh
+      - run: sh tools/check
+      - run: goose kitchen
+      - name: Open a window on X11
+        run: xvfb-run -a ./examples/kitchensink/build/release/KitchenSink --frames 30
+      - name: Open a window on Wayland
+        run: |
+          XDG_RUNTIME_DIR=$(mktemp -d)
+          export XDG_RUNTIME_DIR
+          weston --backend=headless --socket=vivid --idle-time=0 &
+          sleep 3
+          WAYLAND_DISPLAY=vivid ./examples/kitchensink/build/release/KitchenSink --frames 30
+      - run: sh tools/check sanitize
+        env:
+          VIVID_CC: clang
+          VIVID_ROUNDS: 2000
+      - run: sh tools/check threads
+        env:
+          VIVID_CC: clang
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-pkgconf diffutils findutils
+      # Goose doesn't run on Windows, so the script builds the library with tools/build.
+      - run: sh tools/check
+        env:
+          VIVID_CC: clang
